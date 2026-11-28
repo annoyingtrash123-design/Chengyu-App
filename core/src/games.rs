@@ -313,6 +313,11 @@ const CROSSWORD_MAX: i32 = 9;
 /// A small grid of intersecting four-character expressions with some
 /// characters blanked out.
 pub fn crossword(dict: &Dictionary, pool: &[String], words: usize, seed: u64) -> Option<Crossword> {
+    // A starting word with rare characters may cross nothing; try a few other shuffles before giving up.
+    (0..8u64).find_map(|attempt| crossword_once(dict, pool, words, seed.wrapping_add(attempt.wrapping_mul(0x9E37_79B9))))
+}
+
+fn crossword_once(dict: &Dictionary, pool: &[String], words: usize, seed: u64) -> Option<Crossword> {
     use std::collections::HashMap;
     let mut rng = Rng::new(seed);
     let mut candidates: Vec<&Entry> = pool
