@@ -73,6 +73,9 @@ register (casual / neutral / formal / literary) is a separate field.
   `,` and `——` is allowed. Neutral-tone syllables (e.g. 外甥 `wài sheng`) may be written
   without a mark only for characters listed in `NEUTRAL_OK` in `core/src/validate.rs`.
 - **Alternative readings** in brackets (照舅（旧）) are written in pinyin in brackets too
+- **一 and 不 carry their spoken tones**, as in 现代汉语词典: 不 before a 4th tone is bú (不吝赐教 bú lìn cì jiào);
+  一 before a 4th tone is yí, before other tones yì (一心一意 yì xīn yí yì). 一 stays yī at the end of a phrase, as an
+  ordinal or counted number (第一, 统一, 唯一, 万一, 二十一, 一二三). `review-work/tone_sandhi.py` applies the rule.
   (`zhào jiù (jiù)`) and are not counted as characters.
 - **Separable 惯用语** (拍马屁 → 拍老板的马屁) may appear split in examples.
 - **Frequency**: aim for ~500 entries at level 1 overall (the "Core 500" deck takes the
