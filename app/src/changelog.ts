@@ -13,11 +13,11 @@ export const CHANGELOG: Release[] = [
     version: "0.26",
     date: "2026-11-24",
     en: [
-      "Pinyin now shows the spoken tones of 一 and 不, as in 现代汉语词典: 不吝赐教 bú lìn cì jiào, 一心一意 yì xīn yí yì (1,231 entries). 一 keeps yī in 第一, 统一, 万一 and similar.",
+      "Pinyin now shows the spoken tones of 一 and 不, as in 现代汉语词典: 不吝赐教 bú lìn cì jiào, 一心一意 yì xīn yí yì (1,231 entries). 一 keeps yī in 第一, 统一, 万一 and similar. Changed syllables are underlined; tap one for the rule. Tone-number search finds either form (bu4lin4 or bu2lin4).",
       "Home's five chengyu of the day no longer repeat: they work through every ★★★/★★ chengyu (about 5,270, roughly three years) before any comes back, then start a new shuffled round.",
     ],
     zh: [
-      "拼音改为标注“一”“不”的实际变调，与《现代汉语词典》一致：不吝赐教 bú lìn cì jiào，一心一意 yì xīn yí yì（共 1,231 条）。“第一”“统一”“万一”等仍读 yī。",
+      "拼音改为标注“一”“不”的实际变调，与《现代汉语词典》一致：不吝赐教 bú lìn cì jiào，一心一意 yì xīn yí yì（共 1,231 条）。“第一”“统一”“万一”等仍读 yī。变调的音节带下划线，点一下可看说明；按声调数字搜索时两种写法都能找到（bu4lin4 或 bu2lin4）。",
       "首页每日五个成语不再重复：轮完全部 ★★★/★★ 成语（约 5,270 个，约三年）后才会再出现，然后重新打乱开始新一轮。",
     ],
   },

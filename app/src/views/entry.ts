@@ -19,6 +19,7 @@ import {
   sourceDate,
   state,
   refreshMyTags,
+  toast,
 } from "../ui";
 import { showTheme } from "./list";
 
@@ -109,7 +110,7 @@ export function entryBody(d: EntryDetail, redraw: () => void): Node[] {
       "section",
       { class: "entry-head" },
       head,
-      h("div", { class: "pinyin-lg" }, pinyinText),
+      h("div", { class: "pinyin-lg" }, concealed ? pinyinText : pinyinWithToneChanges(e.text, e.pinyin)),
       variantLines(e),
       h(
         "div",
@@ -278,4 +279,40 @@ function variantLines(e: EntryDetail["entry"]) {
         );
       }),
   );
+}
+
+
+/**
+ * The pinyin, with the syllables of 一 and 不 that show a spoken tone change (bú, yí, yì) faintly underlined;
+ * tapping one explains the change. Plain text if the syllables can't be matched to the characters.
+ */
+function pinyinWithToneChanges(text: string, pinyin: string): Node[] | string {
+  let depth = 0;
+  const chars: string[] = [];
+  for (const c of text) {
+    if (c === "(" || c === "（") depth++;
+    else if (c === ")" || c === "）") depth--;
+    else if (depth === 0 && /\p{Script=Han}/u.test(c)) chars.push(c);
+  }
+  const tokens = [...pinyin.matchAll(/[^\s,，;；·\-–—'’()（）.!?:。！？]+/g)];
+  if (tokens.length !== chars.length) return pinyin;
+  const out: Node[] = [];
+  let at = 0;
+  tokens.forEach((m, i) => {
+    const syl = m[0];
+    const changed = (chars[i] === "不" && syl === "bú") || (chars[i] === "一" && (syl === "yí" || syl === "yì"));
+    if (!changed) return;
+    out.push(document.createTextNode(pinyin.slice(at, m.index)));
+    const note =
+      chars[i] === "不"
+        ? en() ? "不 is bù; before a 4th tone it is said bú." : "“不”本调 bù，在第四声前读 bú。"
+        : syl === "yí"
+          ? en() ? "一 is yī; before a 4th tone it is said yí." : "“一”本调 yī，在第四声前读 yí。"
+          : en() ? "一 is yī; before 1st, 2nd and 3rd tones it is said yì." : "“一”本调 yī，在第一、二、三声前读 yì。";
+    out.push(h("span", { class: "tone-change", role: "button", tabindex: "0", title: note, "aria-label": `${syl}: ${note}`, onclick: () => toast(note), onkeydown: (ev: KeyboardEvent) => (ev.key === "Enter" || ev.key === " ") && toast(note) }, syl));
+    at = (m.index ?? 0) + syl.length;
+  });
+  if (!out.length) return pinyin;
+  out.push(document.createTextNode(pinyin.slice(at)));
+  return out;
 }

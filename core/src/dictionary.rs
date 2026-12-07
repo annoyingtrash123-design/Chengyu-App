@@ -27,6 +27,9 @@ pub struct Theme {
 struct Keys {
     chars: Vec<char>,
     pinyin_toned: String,
+    /// The pinyin with 一 and 不 in their dictionary tones (yī, bù) when the entry shows their spoken tone
+    /// changes (bú lìn cì jiào), so tone-number searches like bu4lin4 still find it.
+    pinyin_citation: Option<String>,
     pinyin_plain: String,
     initials: String,
     /// Variant forms: their characters, and their pinyin when it can be worked out
@@ -178,6 +181,7 @@ impl Dictionary {
                     variants,
                     chars: e.chars(),
                     pinyin_toned: pinyin::compact(&e.pinyin),
+                    pinyin_citation: citation_pinyin(e),
                     pinyin_plain: pinyin::strip_tones(&pinyin::compact(&e.pinyin)),
                     initials: pinyin::initials(&e.pinyin),
                     english_words: english_words(&english_text),
@@ -357,14 +361,22 @@ impl Dictionary {
         if !q.is_empty() {
             let toned = pinyin::has_tone_marks(&q);
             let needle: Vec<char> = q.chars().collect();
-            let hay: Vec<char> = k.pinyin_toned.chars().collect();
             let n = needle.len();
-            if pinyin::tone_tolerant_eq(&needle, &hay) {
-                consider(95, MatchKind::Pinyin);
-            } else if n >= 2 && hay.len() >= n && pinyin::tone_tolerant_eq(&needle, &hay[..n]) {
-                consider(85, MatchKind::Pinyin);
-            } else if n >= 3 && hay.windows(n).any(|w| pinyin::tone_tolerant_eq(&needle, w)) {
-                consider(70, MatchKind::Pinyin);
+            let mut close = false;
+            for hay in std::iter::once(&k.pinyin_toned).chain(k.pinyin_citation.as_ref()) {
+                let hay: Vec<char> = hay.chars().collect();
+                if pinyin::tone_tolerant_eq(&needle, &hay) {
+                    consider(95, MatchKind::Pinyin);
+                    close = true;
+                } else if n >= 2 && hay.len() >= n && pinyin::tone_tolerant_eq(&needle, &hay[..n]) {
+                    consider(85, MatchKind::Pinyin);
+                    close = true;
+                } else if n >= 3 && hay.windows(n).any(|w| pinyin::tone_tolerant_eq(&needle, w)) {
+                    consider(70, MatchKind::Pinyin);
+                    close = true;
+                }
+            }
+            if close {
             } else if n >= 6 && edit_distance(&pinyin::strip_tones(&q), &k.pinyin_plain, 2) <= 2 {
                 consider(40, MatchKind::Pinyin);
             }
@@ -442,6 +454,26 @@ impl Dictionary {
     }
 }
 
+/// The entry's pinyin with 一/不 put back to yī/bù where the spoken tone change is written; `None` if none is.
+fn citation_pinyin(e: &Entry) -> Option<String> {
+    let chars = e.chars();
+    let syls = pinyin::syllables(&e.pinyin);
+    if syls.len() != chars.len() {
+        return None;
+    }
+    let mut changed = false;
+    let out: Vec<String> = chars
+        .iter()
+        .zip(syls.iter())
+        .map(|(c, s)| match (c, s.as_str()) {
+            ('不', "bú") => { changed = true; "bù".to_string() }
+            ('一', "yí" | "yì") => { changed = true; "yī".to_string() }
+            _ => s.clone(),
+        })
+        .collect();
+    changed.then(|| pinyin::compact(&out.join(" ")))
+}
+
 /// Traditional → simplified, character by character (OpenCC's table; see `t2s.txt`).
 pub(crate) fn to_simplified(s: &str) -> String {
     static TABLE: OnceLock<HashMap<char, char>> = OnceLock::new();
@@ -488,6 +520,14 @@ mod tests {
         let d = dict();
         assert_eq!(top(&d, "一語成讖"), "一语成谶");
         assert_eq!(top(&d, "畫蛇添足"), "画蛇添足");
+    }
+
+    #[test]
+    fn spoken_tone_changes_still_match_dictionary_tones() {
+        let d = dict();
+        assert_eq!(top(&d, "bu4lin4ci4jiao4"), "不吝赐教");
+        assert_eq!(top(&d, "bu2lin4ci4jiao4"), "不吝赐教");
+        assert_eq!(top(&d, "yi1xin1yi1yi4"), "一心一意");
     }
 
     #[test]
