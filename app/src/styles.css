@@ -549,3 +549,10 @@ body.kb .search-bar.bottom { bottom: 0; padding-bottom: 8px; }
 
 /* 一/不 syllables showing a spoken tone change: tap for the rule. */
 .tone-change { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 5px; cursor: help; }
+
+/* Recent searches on the empty Search page. */
+.search-history { padding: 8px 0; }
+.search-history h3 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+.history-row { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.history-query { flex: 1; text-align: left; background: none; border: 0; padding: 12px 4px; font-size: 17px; color: var(--ink); min-height: 44px; }
+.history-remove { background: none; border: 0; color: var(--muted); font-size: 20px; width: 44px; height: 44px; }

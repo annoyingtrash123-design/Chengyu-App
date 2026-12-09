@@ -12,6 +12,30 @@ export const searching = () => saved.query.trim() !== "";
 
 const PAGE = 40;
 
+// Recent searches, newest first, kept on this device. A search is remembered when you open one of its
+// results or press Enter.
+const HISTORY_KEY = "chengyu-search-history-v1";
+const HISTORY_MAX = 20;
+function loadHistory(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+function saveHistory(list: string[]) {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, HISTORY_MAX)));
+  } catch {
+    /* storage full or blocked: history is a convenience, so just skip it */
+  }
+}
+function remember(q: string) {
+  q = q.trim();
+  if (q) saveHistory([q, ...loadHistory().filter((x) => x !== q)]);
+}
+
 /** Search page: empty until you type. Browsing everything lives on the List tab. */
 export async function renderDictionary(root: HTMLElement) {
   const input = h("input", {
@@ -27,9 +51,54 @@ export async function renderDictionary(root: HTMLElement) {
   const count = h("div", { class: "muted small result-count" });
   const list = h("div", { class: "entry-list" });
   const more = h("button", { class: "btn block", hidden: true }, en() ? "Load more" : "加载更多");
-  // Blank until something is typed.
-  // Blank until something is typed.
+  // With nothing typed: your recent searches.
   const hint = h("div", { class: "search-hint" });
+  function drawHistory() {
+    const past = loadHistory();
+    clear(
+      hint,
+      past.length
+        ? h(
+            "section",
+            { class: "search-history" },
+            h(
+              "div",
+              { class: "row-between" },
+              h("h3", null, en() ? "Recent searches 最近搜索" : "最近搜索"),
+              h("button", { class: "btn small", onclick: () => (saveHistory([]), drawHistory()) }, en() ? "Clear" : "清空"),
+            ),
+            past.map((q) =>
+              h(
+                "div",
+                { class: "history-row" },
+                h(
+                  "button",
+                  {
+                    class: "history-query",
+                    onclick: () => {
+                      input.value = saved.query = q;
+                      clearBtn.hidden = false;
+                      startSearching();
+                      load(true);
+                    },
+                  },
+                  q,
+                ),
+                h(
+                  "button",
+                  {
+                    class: "history-remove",
+                    "aria-label": en() ? `Remove ${q}` : `删除 ${q}`,
+                    onclick: () => (saveHistory(loadHistory().filter((x) => x !== q)), drawHistory()),
+                  },
+                  "×",
+                ),
+              ),
+            ),
+          )
+        : null,
+    );
+  }
 
   let offset = 0;
   let seq = 0;
@@ -40,6 +109,7 @@ export async function renderDictionary(root: HTMLElement) {
     const q = saved.query.trim();
     hint.hidden = q !== "";
     if (!q) {
+      drawHistory();
       list.replaceChildren();
       count.textContent = "";
       more.hidden = true;
@@ -65,6 +135,16 @@ export async function renderDictionary(root: HTMLElement) {
     debounce = window.setTimeout(() => load(true), 150);
   });
   more.addEventListener("click", () => load(false));
+  // Opening a result, or pressing Enter, remembers the search.
+  list.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest("a")) remember(saved.query);
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      remember(saved.query);
+      input.blur();
+    }
+  });
 
   // The search box sits at the bottom, just above the tab bar, within reach of a thumb.
   const clearBtn = h("button", { class: "search-clear", "aria-label": en() ? "Clear" : "清除", hidden: !saved.query }, "×");
