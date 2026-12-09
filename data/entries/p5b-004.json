@@ -45,5 +45,54 @@
       "认祖归宗",
       "落叶归根"
     ]
+  },
+  {
+    "id": "hao-bu-xun-se",
+    "text": "毫不逊色",
+    "pinyin": "háo bú xùn sè",
+    "kind": "phrase",
+    "frequency": 2,
+    "sentiment": "positive",
+    "register": "neutral",
+    "themes": [
+      "evenly-matched",
+      "competition-and-rivalry"
+    ],
+    "literal": "not at all · inferior · in colour",
+    "natural": "not the least bit inferior",
+    "meaning": {
+      "en": "Not in the least inferior; every bit as good (as something it is compared with).",
+      "zh": "一点儿也不比别的差，指水平、质量不低于比较的对象。"
+    },
+    "equivalents": [
+      "every bit as good",
+      "second to none",
+      "hold one's own"
+    ],
+    "examples": [
+      {
+        "zh": "这家小店的点心，跟五星级酒店的比起来也毫不逊色。",
+        "en": "The pastries at this little shop are every bit as good as a five-star hotel's."
+      },
+      {
+        "zh": "她是第一次参赛，表现却比老选手毫不逊色。",
+        "en": "It was her first competition, yet she held her own against the veterans."
+      }
+    ],
+    "usage": {
+      "en": "Usually after a comparison: 比/跟……相比（也）毫不逊色. 不 is said bú before xùn.",
+      "zh": "多用于比较：“与……相比毫不逊色”“比……毫不逊色”。"
+    },
+    "synonyms": [
+      "不遑多让",
+      "不相上下",
+      "并驾齐驱",
+      "有过之而无不及"
+    ],
+    "antonyms": [
+      "相形见绌",
+      "相形失色",
+      "望尘莫及"
+    ]
   }
 ]
