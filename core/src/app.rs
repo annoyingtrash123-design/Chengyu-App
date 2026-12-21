@@ -59,6 +59,8 @@ struct Link {
 /// Which cards to study.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
+// A deck is built once per screen, so the size of the Filtered variant does not matter.
+#[allow(clippy::large_enum_variant)]
 pub enum Deck {
     #[default]
     All,
