@@ -10,6 +10,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "0.27",
+    date: "2026-12-21",
+    en: [
+      "Synonym and antonym match are now a pond of floating bubbles: tap an expression, then its partner, and the pair pops. At the end you see all the pairs, each tappable for its meaning.",
+    ],
+    zh: [
+      "近义配对、反义配对改成漂浮的泡泡：先点一个词语，再点与它配对的那个，两个泡泡一起破掉。结束时列出所有配对，点一下可看释义。",
+    ],
+  },
+  {
     version: "0.26",
     date: "2026-11-24",
     en: [

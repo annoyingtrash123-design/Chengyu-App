@@ -18,57 +18,110 @@ export async function renderMatch(root: HTMLElement, [mode]: string[]) {
   }
 
   const left = cards.filter((c) => c.is_idiom);
-  const right = cards.filter((c) => !c.is_idiom);
-  let selected: MatchCard | null = null;
-  let selectedBtn: HTMLButtonElement | null = null;
+  const partnerOf = (c: MatchCard) => cards.find((x) => x.pair === c.pair && !x.is_idiom)!;
+  let selected: { card: MatchCard; el: HTMLButtonElement } | null = null;
   let done = 0;
   let mistakes = 0;
   const missedIds = new Set<string>();
-  const status = h("div", { class: "muted small center" }, en() ? "Tap an expression, then its partner" : "先点左边，再点右边对应的词");
+  const status = h("div", { class: "muted small center" }, en() ? "Pop the bubbles in pairs: tap an expression, then its partner." : "成对戳破泡泡：先点一个词语，再点与它配对的那个。");
+  const pond = h("div", { class: `pond pond-${m}` });
 
-  const mk = (c: MatchCard) => {
-    const b = h("button", { class: "match-btn" }, c.face);
+  // A little burst of sparks from the centre of a popped bubble.
+  const sparks = (el: HTMLElement) => {
+    const pr = pond.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const cx = r.left - pr.left + r.width / 2;
+    const cy = r.top - pr.top + r.height / 2;
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + Math.random() * 0.4;
+      const d = 34 + Math.random() * 30;
+      const s = h("span", { class: "spark", style: `left:${cx}px;top:${cy}px;--tx:${Math.cos(a) * d}px;--ty:${Math.sin(a) * d}px` });
+      pond.appendChild(s);
+      setTimeout(() => s.remove(), 650);
+    }
+  };
+  const pop = (el: HTMLButtonElement) => {
+    el.classList.remove("sel");
+    el.classList.add("pop");
+    sparks(el);
+    setTimeout(() => (el.style.visibility = "hidden"), 360); // keep its space so the others don't jump
+  };
+
+  function finish() {
+    api.gamePlayed();
+    const items = left.map((c) => ({ id: c.entry_id, text: c.face }));
+    saveResult({
+      at: Date.now(),
+      game: m,
+      score: en() ? `${mistakes} mistake${mistakes === 1 ? "" : "s"}` : `错 ${mistakes} 次`,
+      right: items.filter((x) => !missedIds.has(x.id)),
+      missed: items.filter((x) => missedIds.has(x.id)),
+    });
+    clear(
+      status,
+      h("p", { class: "good" }, en() ? `🎉 All popped! ${mistakes} mistake${mistakes === 1 ? "" : "s"}.` : `🎉 全部戳破！错了 ${mistakes} 次。`),
+    );
+    pond.replaceWith(
+      h(
+        "section",
+        { class: "card" },
+        h("h3", null, en() ? "The pairs — tap one for its meaning" : "配对结果 · 点词语看释义"),
+        left.map((c) =>
+          h(
+            "div",
+            { class: "pair-row" },
+            h("button", { class: "chip link", onclick: () => peekText(c.face) }, c.face),
+            h("span", { class: "muted" }, m === "synonym" ? "≈" : "↔"),
+            h("button", { class: "chip link", onclick: () => peekText(partnerOf(c).face) }, partnerOf(c).face),
+          ),
+        ),
+        h("button", { class: "btn primary block", onclick: () => renderMatch(root, [mode]) }, en() ? "Play again" : "再来一局"),
+      ),
+    );
+  }
+
+  const bubble = (c: MatchCard) => {
+    const long = [...c.face].length > 6;
+    const b = h(
+      "button",
+      {
+        class: `bubble ${c.is_idiom ? "b-idiom" : "b-partner"}${long ? " long" : ""}`,
+        style: `--d:${(2.6 + Math.random() * 1.8).toFixed(2)}s;--delay:${(-Math.random() * 3).toFixed(2)}s`,
+      },
+      c.face,
+    ) as HTMLButtonElement;
     b.addEventListener("click", () => {
-      // Matched cards: tap to see what the expression means.
-      if (b.classList.contains("done")) return void peekText(c.face);
-      if (!selected || selected.is_idiom === c.is_idiom) {
-        selectedBtn?.classList.remove("sel");
-        selected = c;
-        selectedBtn = b;
+      if (b.classList.contains("pop")) return;
+      if (!selected || selected.card.is_idiom === c.is_idiom || selected.el === b) {
+        selected?.el.classList.remove("sel");
+        if (selected?.el === b) return void (selected = null);
+        selected = { card: c, el: b };
         b.classList.add("sel");
         return;
       }
-      if (selected.pair === c.pair) {
-        b.classList.add("done");
-        selectedBtn!.classList.add("done");
-        selectedBtn!.classList.remove("sel");
+      const other = selected;
+      selected = null;
+      if (other.card.pair === c.pair) {
+        pop(b);
+        pop(other.el);
+        navigator.vibrate?.(18);
         api.quizAnswer(c.entry_id, true);
-        done++;
-        if (done === left.length) {
-          api.gamePlayed();
-          const items = left.map((c) => ({ id: c.entry_id, text: c.face }));
-          saveResult({
-            at: Date.now(),
-            game: m,
-            score: en() ? `${mistakes} mistake${mistakes === 1 ? "" : "s"}` : `错 ${mistakes} 次`,
-            right: items.filter((x) => !missedIds.has(x.id)),
-            missed: items.filter((x) => missedIds.has(x.id)),
-          });
-          clear(status, en() ? `🎉 Done! ${mistakes} mistake${mistakes === 1 ? "" : "s"}.` : `🎉 完成！错了 ${mistakes} 次。`, " ", h("div", null, en() ? "Tap any matched card to see its meaning." : "点已配对的卡片可查看释义。"), h("button", { class: "btn primary", onclick: () => renderMatch(root, [mode]) }, en() ? "Again" : "再来"));
-        }
+        if (++done === left.length) setTimeout(finish, 450);
       } else {
         mistakes++;
-        api.quizAnswer(selected.entry_id, false);
-        missedIds.add(selected.entry_id);
-        b.classList.add("wrong");
-        setTimeout(() => b.classList.remove("wrong"), 500);
-        selectedBtn!.classList.remove("sel");
+        const idiom = other.card.is_idiom ? other.card : c;
+        api.quizAnswer(idiom.entry_id, false);
+        missedIds.add(idiom.entry_id);
+        for (const el of [b, other.el]) {
+          el.classList.remove("sel");
+          el.classList.add("wrong");
+          setTimeout(() => el.classList.remove("wrong"), 450);
+        }
       }
-      selected = null;
-      selectedBtn = null;
     });
     return b;
   };
 
-  clear(root, header, picker, status, h("div", { class: "match-cols" }, h("div", { class: "match-col" }, left.map(mk)), h("div", { class: "match-col" }, right.map(mk))));
+  clear(pond, cards.map(bubble));
+  clear(root, header, picker, status, pond);
 }
