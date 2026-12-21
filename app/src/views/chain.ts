@@ -36,16 +36,17 @@ export async function renderChain(root: HTMLElement) {
   function drawList() {
     clear(
       list,
-      chain.map((s, i) =>
+      chain.map((s, i) => [
+        i > 0 ? chainLink(forms[i - 1], forms[i]) : null,
         h(
           "a",
-          { class: `chain-item ${i % 2 ? "mine" : "theirs"}`, href: `#/entry/${s.id}` },
+          { class: `chain-item ${i % 2 ? "mine" : "theirs"}${i === chain.length - 1 && i > 0 ? " fresh" : ""}`, href: `#/entry/${s.id}` },
           h("div", { class: "chain-who muted small" }, i === 0 ? (en() ? "Start" : "开始") : i % 2 ? (en() ? "You" : "你") : en() ? "App" : "电脑"),
           h("div", { class: "hanzi" }, forms[i]),
           forms[i] === s.text ? h("div", { class: "pinyin small" }, s.pinyin) : h("div", { class: "muted small" }, `= ${s.text} · ${s.pinyin}`),
           h("div", { class: "meaning small" }, meaningOf(s)),
         ),
-      ),
+      ]),
     );
     const lastChar = [...lastForm()].filter((c) => /\p{Script=Han}/u.test(c)).pop();
     input.placeholder = en() ? `Starts with ${lastChar}…` : `以"${lastChar}"开头…`;
@@ -69,7 +70,7 @@ export async function renderChain(root: HTMLElement) {
         h("div", { class: "pinyin small" }, answer.pinyin),
         h("div", { class: "meaning small" }, meaningOf(answer)),
       );
-      list.appendChild(card);
+      list.append(chainLink(lastForm(), answer.text), card);
       requestAnimationFrame(() => card.scrollIntoView({ behavior: "smooth", block: "center" }));
     }
     clear(
@@ -150,4 +151,12 @@ export async function renderChain(root: HTMLElement) {
   );
   drawList();
   if ((await api.chainHint(last().id, lastForm(), used(), homophones)) === 0) end(en() ? "No follow-ups available yet." : "暂时没有可以接的。");
+}
+
+const hanOf = (t: string) => [...t].filter((c) => /\p{Script=Han}/u.test(c));
+/** The link between two moves: the character they share (or the two that sound alike). */
+function chainLink(prev: string, next: string) {
+  const a = hanOf(prev).pop() ?? "";
+  const b = hanOf(next)[0] ?? "";
+  return h("div", { class: "chain-link", "aria-hidden": "true" }, h("span", { class: "chain-joint" }, a === b ? a : `${a}≈${b}`));
 }

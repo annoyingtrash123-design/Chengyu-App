@@ -13,9 +13,11 @@ export const CHANGELOG: Release[] = [
     version: "0.27",
     date: "2026-12-21",
     en: [
+      "All games restyled: memory cards flip over with a seal-stamped back; quiz answers pop or shake, the timed challenge has a draining clock ring and a streak counter; unscramble uses ivory mahjong-style tiles that light up when solved; the crossword sits on rice paper with a red seal on each solved word; the idiom chain shows the shared character linking each move; flashcards flip like a real card; the Games page is a grid of tiles.",
       "Synonym and antonym match are now a pond of floating bubbles: tap an expression, then its partner, and the pair pops. At the end you see all the pairs, each tappable for its meaning.",
     ],
     zh: [
+      "所有游戏换新外观：翻牌配对的卡片会翻转，背面印着“成”字印章；测验答对会弹一下、答错会晃动，限时挑战有倒计时圆环和连对计数；拼成语改用象牙色麻将牌，拼对时逐字亮起；填字游戏铺在宣纸上，填对的词盖上红色印章；成语接龙用相同的字把每一步连起来；记忆卡片像真卡片一样翻面；游戏页改为方块排列。",
       "近义配对、反义配对改成漂浮的泡泡：先点一个词语，再点与它配对的那个，两个泡泡一起破掉。结束时列出所有配对，点一下可看释义。",
     ],
   },

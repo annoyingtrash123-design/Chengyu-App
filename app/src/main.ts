@@ -1,4 +1,5 @@
 import "./styles.css";
+import "./games.css";
 import { h, clear, loadState, en, loading } from "./ui";
 import { renderHome } from "./views/home";
 import { renderDictionary, clearSearch, searching } from "./views/dictionary";

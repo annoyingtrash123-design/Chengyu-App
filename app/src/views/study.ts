@@ -134,13 +134,13 @@ function session(root: HTMLElement, cards: Summary[]) {
     const back = h(
       "div",
       { class: "flash-back" },
-      recall || card.kind === "xiehouyu" ? h("div", { class: "hanzi-xl" }, card.text) : null,
+      h("div", { class: recall || card.kind === "xiehouyu" ? "hanzi-xl" : "hanzi-lg" }, card.text),
       h("div", { class: "pinyin-lg" }, card.pinyin),
       h("p", { class: "zh" }, card.meaning.zh),
       en() ? h("p", { class: "en" }, card.meaning.en) : null,
       h("a", { class: "small", href: `#/entry/${card.id}` }, en() ? "Full entry ›" : "查看详情 ›"),
     );
-    back.hidden = true;
+    back.setAttribute("aria-hidden", "true"); // on the far side of the card until it flips
 
     const grades = h(
       "div",
@@ -156,11 +156,25 @@ function session(root: HTMLElement, cards: Summary[]) {
     function reveal() {
       if (revealed) return;
       revealed = true;
-      back.hidden = false;
+      back.removeAttribute("aria-hidden");
+      flash.classList.add("flipped");
       grades.hidden = false;
       showBtn.hidden = true;
     }
     showBtn.addEventListener("click", reveal);
+
+    const flash = h(
+      "section",
+      { class: "flashcard", onclick: reveal },
+      h(
+        "div",
+        { class: "fc-inner" },
+        recall
+          ? h("div", { class: "flash-front" }, h("p", { class: "zh big" }, card.meaning.zh), en() ? h("p", { class: "en" }, card.meaning.en) : null)
+          : h("div", { class: "flash-front" }, h("div", { class: "hanzi-xl" }, card.kind === "xiehouyu" ? `${card.text.split("——")[0]} ——？` : card.text)),
+        back,
+      ),
+    );
 
     let grading = false;
     async function grade(g: Grade) {
@@ -195,14 +209,7 @@ function session(root: HTMLElement, cards: Summary[]) {
       root,
       pageHeader(en() ? "Flashcards" : "记忆卡片", { right: englishToggle(() => { queue.unshift(card); next(); }) }),
       h("div", { class: "muted small center" }, en() ? `${queue.length + 1} left` : `剩余 ${queue.length + 1}`),
-      h(
-        "section",
-        { class: "card flashcard", onclick: reveal },
-        recall
-          ? h("div", { class: "flash-front" }, h("p", { class: "zh big" }, card.meaning.zh), en() ? h("p", { class: "en" }, card.meaning.en) : null)
-          : h("div", { class: "flash-front" }, h("div", { class: "hanzi-xl" }, card.kind === "xiehouyu" ? `${card.text.split("——")[0]} ——？` : card.text)),
-        back,
-      ),
+      flash,
       showBtn,
       grades,
       h("p", { class: "muted small center kbd-hint" }, en() ? "Keyboard: Space to show · 1–4 to grade" : "键盘：空格显示答案 · 1–4 评分"),

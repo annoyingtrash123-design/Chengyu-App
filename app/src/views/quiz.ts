@@ -134,7 +134,8 @@ function play(root: HTMLElement, title: string, questions: Question[], timed: bo
   let timeLeft = 60;
   let timer: number | undefined;
   let over = false;
-  const clock = h("span", { class: "clock" });
+  const clock = h("span", { class: "clock clock-ring", style: "--p:100" });
+  let streak = 0;
 
   if (timed) {
     // Count down against the wall clock: a sleeping phone or a hidden tab doesn't stop the 60 seconds.
@@ -142,6 +143,8 @@ function play(root: HTMLElement, title: string, questions: Question[], timed: bo
     const tick = () => {
       timeLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
       clock.textContent = `${timeLeft}s`;
+      clock.style.setProperty("--p", String((timeLeft / 60) * 100));
+      clock.classList.toggle("low", timeLeft <= 10);
       if (timeLeft <= 0 || !root.isConnected) finish();
     };
     clock.textContent = "60s";
@@ -201,8 +204,12 @@ function play(root: HTMLElement, title: string, questions: Question[], timed: bo
             const ok = idx === q.answer;
             if (ok) {
               score++;
+              streak++;
               right.push(q);
-            } else missed.push(q);
+            } else {
+              streak = 0;
+              missed.push(q);
+            }
             buttons[q.answer].classList.add("correct");
             buttons[q.answer].prepend("✓ ");
             if (!ok) {
@@ -232,7 +239,12 @@ function play(root: HTMLElement, title: string, questions: Question[], timed: bo
     clear(
       root,
       pageHeader(title, { back: true, right: timed ? clock : null }),
-      h("div", { class: "muted small center" }, timed ? `${en() ? "Score" : "得分"} ${score}` : `${i + 1} / ${questions.length}`),
+      h(
+        "div",
+        { class: "muted small center quiz-status" },
+        timed ? `${en() ? "Score" : "得分"} ${score}` : `${i + 1} / ${questions.length}`,
+        streak >= 2 ? h("span", { class: "streak" }, `🔥 ×${streak}`) : null,
+      ),
       h(
         "section",
         { class: "card question" },

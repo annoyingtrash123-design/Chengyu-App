@@ -62,6 +62,18 @@ export async function renderCrossword(root: HTMLElement) {
 
   function draw() {
     const active = new Set(cellsOf(word));
+    // Once the puzzle is over, each word filled in correctly gets a red seal on its last square.
+    const doneCells = new Set<string>();
+    const sealCells = new Set<string>();
+    if (finished)
+      x!.words.forEach((_, i) => {
+        const cs = cellsOf(i);
+        const right = cs.every((k) => answer.get(k)!.given || fills.get(k) === answer.get(k)!.ch);
+        if (right && cs.some((k) => !answer.get(k)!.given)) {
+          cs.forEach((k) => doneCells.add(k));
+          sealCells.add(cs[cs.length - 1]);
+        }
+      });
     const cells: HTMLElement[] = [];
     for (let r = 0; r < x!.height; r++) {
       for (let c = 0; c < x!.width; c++) {
@@ -81,6 +93,8 @@ export async function renderCrossword(root: HTMLElement) {
           k === selected && !finished ? "sel" : "",
           wrong.has(k) ? "wrong" : "",
           finished && !cell.given ? "solved" : "",
+          doneCells.has(k) ? "word-done" : "",
+          sealCells.has(k) ? "seal" : "",
         ].join(" ");
         cells.push(
           h(

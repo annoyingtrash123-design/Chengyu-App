@@ -1,0 +1,97 @@
+/* ---------- Games: shared look ---------- */
+:root { --ivory: #fbf6ea; --ivory-edge: #d9ccab; --ink-brush: #2a2520; --seal: #c8372d; --paper: #f7f1e3; --paper-line: #e7dcc4; }
+@media (prefers-color-scheme: dark) {
+  :root { --ivory: #f1e8d3; --ivory-edge: #a8987a; --ink-brush: #2a2520; --paper: #2a2620; --paper-line: #3b352c; }
+}
+
+/* Games hub: a grid of colourful tiles; flashcards first and full width. */
+.game-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.game-list .game { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; margin: 0; min-height: 132px; transition: transform 0.15s, box-shadow 0.15s; }
+.game-list .game:active { transform: scale(0.97); }
+.game-list .game:first-child { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 0; background: linear-gradient(135deg, var(--accent-soft), var(--surface) 70%); }
+.game-list .game strong { font-size: 15px; }
+.game-list .game .muted { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.game-icon { width: 46px; height: 46px; font-size: 24px; border-radius: 14px; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 8%); }
+
+/* Result screens: the score pops in. */
+.score, .big-emoji { animation: pop-in 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes pop-in { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ---------- Memory match: cards that flip ---------- */
+.memory-grid { gap: 10px; }
+.memory-card { background: none; border: 0; padding: 0; overflow: visible; perspective: 800px; }
+.memory-card::after { content: none; }
+.mc-inner { position: relative; display: block; width: 100%; height: 100%; transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1); transform-style: preserve-3d; }
+.memory-card.up .mc-inner, .memory-card.done .mc-inner { transform: rotateY(180deg); }
+.mc-back, .mc-front { position: absolute; inset: 0; border-radius: 14px; display: grid; place-items: center; padding: 6px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.mc-back { background: repeating-linear-gradient(45deg, rgb(255 255 255 / 9%) 0 6px, transparent 6px 12px), linear-gradient(160deg, #e8574b, var(--seal)); box-shadow: 0 4px 10px rgb(0 0 0 / 15%), inset 0 0 0 3px rgb(255 255 255 / 18%); }
+.mc-seal { font-family: var(--hanzi); font-size: 26px; font-weight: 700; color: #fff; width: 44px; height: 44px; display: grid; place-items: center; border: 2px solid rgb(255 255 255 / 80%); border-radius: 8px; transform: rotate(-6deg); }
+.mc-front { transform: rotateY(180deg); background: var(--surface); border: 1px solid var(--line); box-shadow: 0 4px 10px rgb(0 0 0 / 8%); text-align: center; }
+.memory-card .mc-front .face { visibility: visible; }
+.memory-card.done .mc-front { background: var(--good-soft); border-color: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 30%, transparent); animation: stamp 0.4s ease-out; }
+.memory-card.done .mc-front .face { color: var(--good); }
+@keyframes stamp { 0% { transform: rotateY(180deg) scale(1); } 40% { transform: rotateY(180deg) scale(1.08); } 100% { transform: rotateY(180deg) scale(1); } }
+
+/* ---------- Quiz & timed challenge ---------- */
+.option { transition: transform 0.12s, background 0.15s, border-color 0.15s; box-shadow: 0 2px 0 var(--line); }
+.option:active { transform: translateY(1px); box-shadow: none; }
+.option.correct { animation: right-answer 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 30%, transparent); }
+.option.wrong { animation: wobble 0.4s; }
+@keyframes right-answer { 0% { transform: scale(1); } 45% { transform: scale(1.05); } 100% { transform: scale(1); } }
+.question.card { background: linear-gradient(180deg, var(--surface), var(--surface-2)); }
+.quiz-status { display: flex; justify-content: center; gap: 10px; align-items: center; }
+.streak { font-weight: 800; color: var(--accent); animation: pop-in 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
+/* The 60-second clock as a ring that drains; red for the last ten seconds. */
+.clock-ring { --c: var(--good); position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font-size: 13px; color: var(--ink);
+  background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--surface-2) 0); transition: background 0.25s; }
+.clock-ring::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--bg); }
+.clock-ring { isolation: isolate; }
+.clock-ring::before { z-index: -1; }
+.clock-ring.low { --c: var(--bad); color: var(--bad); animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.08); } }
+
+/* ---------- Unscramble: mahjong tiles ---------- */
+.tile, .xw-tiles .tile { background: linear-gradient(180deg, #fffdf7, var(--ivory)); color: var(--ink-brush); border: 1px solid var(--ivory-edge); border-radius: 10px; box-shadow: 0 4px 0 var(--ivory-edge), 0 6px 10px rgb(0 0 0 / 12%); transition: transform 0.1s, box-shadow 0.1s; }
+.tile:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ivory-edge), 0 2px 4px rgb(0 0 0 / 10%); }
+.tile:disabled { opacity: 0.18; box-shadow: none; }
+.slot { background: color-mix(in srgb, var(--ink) 5%, transparent); border: 2px dashed var(--line); border-radius: 10px; }
+.slot.filled { background: linear-gradient(180deg, #fffdf7, var(--ivory)); color: var(--ink-brush); border: 1px solid var(--ivory-edge); box-shadow: 0 3px 0 var(--ivory-edge); animation: drop-in 0.22s ease-out; }
+@keyframes drop-in { from { transform: translateY(-10px) scale(0.9); opacity: 0.5; } to { transform: none; opacity: 1; } }
+/* Solved: the characters light up one after another, like a brush stroke. */
+.slots.win .slot { animation: glow 0.5s ease-out both; animation-delay: calc(var(--i) * 0.12s); }
+@keyframes glow { 0% { background: var(--ivory); } 50% { background: #ffe9a8; box-shadow: 0 0 0 4px rgb(224 168 0 / 35%), 0 3px 0 var(--ivory-edge); transform: translateY(-4px); } 100% { background: var(--good-soft); color: var(--good); border-color: var(--good); } }
+
+/* ---------- Crossword: rice paper ---------- */
+.xw-grid { background: var(--paper); padding: 8px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--paper-line), 0 4px 14px rgb(0 0 0 / 8%);
+  background-image: radial-gradient(rgb(0 0 0 / 3%) 1px, transparent 1px); background-size: 6px 6px; }
+.xw-cell { background: #fffcf4; border-color: var(--paper-line); color: var(--ink-brush); }
+@media (prefers-color-scheme: dark) { .xw-cell { background: #f3ead6; } .xw-cell.void { background: transparent; } }
+.xw-cell.given { background: #f2e9d6; }
+.xw-cell.blank { border: 2px dashed var(--ivory-edge); }
+.xw-cell.active { background: #fff3d6; }
+.xw-cell.word-done { background: #fdecea; }
+.xw-cell.seal::after { content: "成"; position: absolute; right: -6px; bottom: -6px; width: 20px; height: 20px; display: grid; place-items: center; font-size: 12px; color: #fff; background: var(--seal); border-radius: 4px; transform: rotate(-8deg); box-shadow: 0 1px 3px rgb(0 0 0 / 25%); animation: pop-in 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both; z-index: 1; }
+
+/* ---------- Idiom chain: linked moves ---------- */
+.chain-list { gap: 0; }
+.chain-link { position: relative; height: 34px; display: grid; place-items: center; }
+.chain-link::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 2px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.chain-joint { position: relative; font-family: var(--hanzi); font-weight: 700; font-size: 15px; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 10px; box-shadow: 0 0 0 4px var(--bg), 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent); }
+.chain-item { box-shadow: 0 3px 10px rgb(0 0 0 / 6%); }
+.chain-item.fresh { animation: slide-in 0.35s ease-out; }
+@keyframes slide-in { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Flashcards: a card that flips ---------- */
+.flashcard { perspective: 1200px; cursor: pointer; margin: 8px 0 12px; }
+.fc-inner { display: grid; transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.3, 1); transform-style: preserve-3d; }
+.flashcard.flipped .fc-inner { transform: rotateY(180deg); }
+.fc-inner > .flash-front, .fc-inner > .flash-back { grid-area: 1 / 1; min-height: 280px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 8px; padding: 22px 18px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 8px 22px rgb(0 0 0 / 9%); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.fc-inner > .flash-front { background: linear-gradient(160deg, var(--surface), var(--surface-2)); }
+.fc-inner > .flash-back { transform: rotateY(180deg); border-top: 1px solid var(--line); }
+.hanzi-lg { font-family: var(--hanzi); font-size: 26px; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-inner, .fc-inner { transition: none; }
+  .score, .big-emoji, .streak, .option.correct, .option.wrong, .slot.filled, .slots.win .slot, .chain-item.fresh, .clock-ring.low, .xw-cell.seal::after { animation: none; }
+}

@@ -30,7 +30,12 @@ export async function renderMemory(root: HTMLElement) {
         onclick: () => flip(i),
         "aria-label": en() ? "Face-down card" : "背面朝上的卡片",
       },
-      h("span", { class: "face" }, c.face),
+      h(
+        "span",
+        { class: "mc-inner" },
+        h("span", { class: "mc-back", "aria-hidden": "true" }, h("span", { class: "mc-seal" }, "成")),
+        h("span", { class: "mc-front" }, h("span", { class: "face" }, c.face)),
+      ),
     ),
   );
 
