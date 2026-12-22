@@ -156,11 +156,21 @@ impl App {
 
     /// Ids for quizzes and games: the deck without plain phrases (collocations, not idioms),
     /// unless the user explicitly filtered for phrases.
+    /// Games use four-character expressions only (owner's choice): longer sayings and lines don't fit them.
     pub fn practice_ids(&self, deck: &Deck) -> Vec<String> {
+        self.practice_ids_sized(deck, true)
+    }
+
+    /// `four_only: false` keeps longer expressions too (the timed challenge).
+    pub fn practice_ids_sized(&self, deck: &Deck, four_only: bool) -> Vec<String> {
         let wants_phrases = matches!(deck, Deck::Filtered { filters } if filters.kinds.contains(&Kind::Phrase));
         self.deck_ids(deck)
             .into_iter()
-            .filter(|id| wants_phrases || self.dict.get(id).is_some_and(|e| e.kind != Kind::Phrase))
+            .filter(|id| {
+                self.dict
+                    .get(id)
+                    .is_some_and(|e| (!four_only || e.length() == 4) && (wants_phrases || e.kind != Kind::Phrase))
+            })
             .collect()
     }
 
@@ -353,8 +363,10 @@ impl App {
                 let count: usize = match opt::<usize>(args, "count")? { 0 => 10, n => n };
                 let lang: Lang = opt(args, "lang")?;
                 let seed: u64 = opt(args, "seed")?;
-                let pool = self.practice_ids(&deck);
-                json!(quiz::generate(&self.dict, &pool, &kinds, count, lang, seed))
+                // The timed challenge asks `all_lengths`; every other game uses four-character expressions.
+                let four_only = !opt::<bool>(args, "all_lengths")?;
+                let pool = self.practice_ids_sized(&deck, four_only);
+                json!(quiz::generate_sized(&self.dict, &pool, &kinds, count, lang, seed, four_only))
             }
             "quiz_answer" => {
                 let id: String = arg(args, "id")?;
@@ -644,6 +656,7 @@ mod tests {
     fn games_via_api() {
         let mut app = App::new(None);
         assert!(app.practice_ids(&Deck::All).iter().all(|id| app.dict.get(id).unwrap().kind != Kind::Phrase));
+        assert!(app.practice_ids(&Deck::All).iter().all(|id| app.dict.get(id).unwrap().length() == 4));
         let q = call(&mut app, "quiz", json!({"count": 5, "seed": 1}));
         assert_eq!(q.as_array().unwrap().len(), 5);
         let s = call(&mut app, "scramble", json!({"seed": 2, "decoys": 2}));

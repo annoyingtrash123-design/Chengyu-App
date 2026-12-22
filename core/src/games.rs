@@ -19,7 +19,12 @@ pub enum ChainCheck {
 }
 
 fn chainable(e: &Entry) -> bool {
-    matches!(e.kind, Kind::Chengyu | Kind::Guanyongyu) && e.length() >= 3
+    matches!(e.kind, Kind::Chengyu | Kind::Guanyongyu) && e.length() == 4
+}
+
+/// Four Han characters: the only size of expression the games use.
+fn four(text: &str) -> bool {
+    reading_chars(text).len() == 4
 }
 
 /// The form of `e` that was played: `form` if it is the headword or one of its variants, else the headword.
@@ -252,8 +257,8 @@ pub fn match_cards(
         let partner = match mode {
             MatchMode::Meaning if english => e.meaning.en.clone(),
             MatchMode::Meaning => e.meaning.zh.clone(),
-            MatchMode::Synonym => rng.pick(&e.synonyms).cloned().unwrap_or_default(),
-            MatchMode::Antonym => rng.pick(&e.antonyms).cloned().unwrap_or_default(),
+            MatchMode::Synonym => rng.pick(&e.synonyms.iter().filter(|t| four(t)).cloned().collect::<Vec<_>>()).cloned().unwrap_or_default(),
+            MatchMode::Antonym => rng.pick(&e.antonyms.iter().filter(|t| four(t)).cloned().collect::<Vec<_>>()).cloned().unwrap_or_default(),
         };
         // Every face must be unique or the game becomes ambiguous.
         if partner.is_empty() || faces.contains(&e.text) || faces.contains(&partner) {

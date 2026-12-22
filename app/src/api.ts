@@ -131,8 +131,9 @@ export const api = {
   studyQueue: (deck: Deck, limit = 50) => call<string[]>("study_queue", { deck, limit, today: today() }),
   deckSize: (deck: Deck) => call<number>("deck_size", { deck }),
   review: (id: string, grade: Grade) => call<Card>("review", { id, grade, today: today() }),
-  quiz: (deck: Deck, kinds: QuestionKind[], count: number, lang: "en" | "zh") =>
-    call<Question[]>("quiz", { deck, kinds, count, lang, seed: randomSeed() }),
+  /** `allLengths`: also longer expressions (the timed challenge); other games use four-character ones only. */
+  quiz: (deck: Deck, kinds: QuestionKind[], count: number, lang: "en" | "zh", allLengths = false) =>
+    call<Question[]>("quiz", { deck, kinds, count, lang, seed: randomSeed(), all_lengths: allLengths }),
   quizAnswer: (id: string, correct: boolean) => call<null>("quiz_answer", { id, correct, today: today() }),
   gamePlayed: () => call<null>("game_played", { today: today() }),
   /** Traditional → simplified, character by character (same length as the input). */

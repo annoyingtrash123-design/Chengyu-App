@@ -54,7 +54,7 @@ export function renderQuiz(root: HTMLElement, [mode]: string[]) {
 
   const start = async () => {
     if (!prefs.kinds.length) return toast(en() ? "Pick at least one question type" : "请至少选择一种题型");
-    const questions = await api.quiz(prefs.deck, prefs.kinds, timed ? 60 : prefs.count, en() ? "en" : "zh");
+    const questions = await api.quiz(prefs.deck, prefs.kinds, timed ? 60 : prefs.count, en() ? "en" : "zh", timed);
     if (!questions.length) return toast(en() ? "Not enough entries in this deck for these question types" : "这个卡组的词条不够出题");
     if (!timed && questions.length < prefs.count)
       toast(en() ? `This deck has enough for ${questions.length} different questions` : `这个卡组只够出 ${questions.length} 道不同的题`);

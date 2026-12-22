@@ -91,7 +91,12 @@ fn shared_themes(a: &Entry, b: &Entry) -> usize {
 /// anything close enough to be a second right answer: synonyms and antonyms one or two steps away,
 /// entries that list this one, and entries sharing more than one label with it (三三两两 / 三五成群 are not
 /// cross-listed but fit the same sentence).
+#[cfg(test)]
 fn distractor_entries<'a>(dict: &'a Dictionary, e: &Entry, rng: &mut Rng) -> Vec<&'a Entry> {
+    distractors_for(dict, e, rng, true)
+}
+
+fn distractors_for<'a>(dict: &'a Dictionary, e: &Entry, rng: &mut Rng, four_only: bool) -> Vec<&'a Entry> {
     let close = too_close(dict, e);
     let lists_e = |l: &[String]| l.iter().any(|t| *t == e.text || e.variants.contains(t));
     let mut scored: Vec<(u64, &Entry)> = dict
@@ -103,6 +108,7 @@ fn distractor_entries<'a>(dict: &'a Dictionary, e: &Entry, rng: &mut Rng) -> Vec
                 && !lists_e(&o.synonyms)
                 && !lists_e(&o.antonyms)
                 && shared_themes(o, e) <= 1
+                && (!four_only || o.length() == 4) // most games use four-character expressions only
         })
         .map(|o| {
             let mut s = 0;
@@ -199,14 +205,20 @@ fn masked_english(en: &str, e: &Entry) -> String {
 }
 
 /// Build one question of `kind` about `e`, if that kind makes sense for it.
-pub fn make_question(
+pub fn make_question(dict: &Dictionary, e: &Entry, kind: QuestionKind, lang: Lang, rng: &mut Rng) -> Option<Question> {
+    make_question_sized(dict, e, kind, lang, rng, true)
+}
+
+/// `four_only`: keep answers and wrong options to four-character expressions (every game but the timed challenge).
+fn make_question_sized(
     dict: &Dictionary,
     e: &Entry,
     kind: QuestionKind,
     lang: Lang,
     rng: &mut Rng,
+    four_only: bool,
 ) -> Option<Question> {
-    let pool = distractor_entries(dict, e, rng);
+    let pool = distractors_for(dict, e, rng, four_only);
     match kind {
         QuestionKind::MeaningToIdiom => {
             if gives_away(&e.meaning.zh, e) {
@@ -279,7 +291,8 @@ pub fn make_question(
             } else {
                 (&e.antonyms, &e.synonyms)
             };
-            let correct = rng.pick(targets)?.clone();
+            let targets: Vec<String> = targets.iter().filter(|t| !four_only || reading_chars(t).len() == 4).cloned().collect();
+            let correct = rng.pick(&targets)?.clone();
             let d: Vec<String> = top_texts(&pool, 3, rng, |o| o.text.clone())
                 .into_iter()
                 .filter(|t| !others.contains(t) && *t != correct)
@@ -293,13 +306,19 @@ pub fn make_question(
 /// through entries before repeating any, and never asking the same kind of
 /// question about the same entry twice (a small deck gives fewer questions
 /// rather than repeats).
-pub fn generate(
+pub fn generate(dict: &Dictionary, pool: &[String], kinds: &[QuestionKind], count: usize, lang: Lang, seed: u64) -> Vec<Question> {
+    generate_sized(dict, pool, kinds, count, lang, seed, true)
+}
+
+/// Like `generate`; `four_only: false` allows longer expressions in answers and options (the timed challenge).
+pub fn generate_sized(
     dict: &Dictionary,
     pool: &[String],
     kinds: &[QuestionKind],
     count: usize,
     lang: Lang,
     seed: u64,
+    four_only: bool,
 ) -> Vec<Question> {
     let mut rng = Rng::new(seed);
     let kinds: Vec<QuestionKind> = if kinds.is_empty() { QuestionKind::ALL.to_vec() } else { kinds.to_vec() };
@@ -321,7 +340,7 @@ pub fn generate(
             if !tried.insert((e.id.clone(), k)) {
                 continue;
             }
-            made = make_question(dict, e, k, lang, &mut rng);
+            made = make_question_sized(dict, e, k, lang, &mut rng, four_only);
             if made.is_some() {
                 break;
             }
