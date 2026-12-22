@@ -94,5 +94,193 @@
       "相形失色",
       "望尘莫及"
     ]
+  },
+  {
+    "id": "sui-zhu-tan-que",
+    "text": "隋珠弹雀",
+    "pinyin": "suí zhū tán què",
+    "kind": "chengyu",
+    "frequency": 3,
+    "sentiment": "negative",
+    "register": "literary",
+    "variants": [
+      "随珠弹雀"
+    ],
+    "themes": [
+      "efficiency",
+      "poor-planning-and-hasty-decisions",
+      "daoist-classics",
+      "pre-qin"
+    ],
+    "literal": "Sui · pearl · shoot (with a pellet) · sparrow",
+    "natural": "shooting a sparrow with the Marquis of Sui's pearl",
+    "meaning": {
+      "en": "To spend something precious on a trivial gain; the cost far outweighs what is gained.",
+      "zh": "用珍贵的随侯之珠去弹射麻雀，比喻得不偿失，用贵重的东西换取微小的利益。"
+    },
+    "equivalents": [
+      "the game is not worth the candle",
+      "spend a fortune for a trifle"
+    ],
+    "examples": [
+      {
+        "zh": "花几万块请人修一把旧椅子，简直是隋珠弹雀。",
+        "en": "Paying tens of thousands to have an old chair repaired is spending a fortune for a trifle."
+      },
+      {
+        "zh": "为了一点小利冒这么大的风险，无异于隋珠弹雀。",
+        "en": "Taking such a big risk for a small profit is like shooting a sparrow with a precious pearl."
+      }
+    ],
+    "origin": {
+      "source": "《庄子·让王》",
+      "story": {
+        "en": "Zhuangzi: if someone used the Marquis of Sui's priceless pearl as a pellet to shoot a sparrow a thousand fathoms up, the world would laugh, because what he uses is precious and what he wants is trivial.",
+        "zh": "《庄子·让王》：“今且有人于此，以随侯之珠弹千仞之雀，世必笑之。是何也？则其所用者重，而所要者轻也。”"
+      },
+      "date": {
+        "zh": "战国",
+        "en": "Warring States"
+      }
+    },
+    "usage": {
+      "en": "Literary; predicate or object. 隋 is also written 随.",
+      "zh": "书面语，多作谓语、宾语。“隋”也作“随”。"
+    },
+    "synonyms": [
+      "得不偿失",
+      "因小失大"
+    ],
+    "antonyms": [
+      "事半功倍",
+      "一本万利"
+    ]
+  },
+  {
+    "id": "qing-zhong-dao-zhi",
+    "text": "轻重倒置",
+    "pinyin": "qīng zhòng dào zhì",
+    "kind": "chengyu",
+    "frequency": 3,
+    "sentiment": "negative",
+    "register": "formal",
+    "themes": [
+      "poor-planning-and-hasty-decisions",
+      "mistakes-and-correction"
+    ],
+    "literal": "light · heavy · upside down · placed",
+    "natural": "putting the light before the heavy",
+    "meaning": {
+      "en": "To get one's priorities backwards, treating the minor as major and the major as minor.",
+      "zh": "把轻的和重的颠倒过来，比喻把次要的当作主要的，把主要的当作次要的。"
+    },
+    "equivalents": [
+      "get one's priorities backwards",
+      "put the cart before the horse"
+    ],
+    "examples": [
+      {
+        "zh": "考试前一天还在整理笔记的颜色，真是轻重倒置。",
+        "en": "Still colour-coding your notes the day before the exam: that's getting your priorities backwards."
+      },
+      {
+        "zh": "只顾包装不顾质量，是轻重倒置的做法。",
+        "en": "Caring about the packaging and not the quality is putting the cart before the horse."
+      }
+    ],
+    "usage": {
+      "en": "Predicate or attributive.",
+      "zh": "多作谓语、定语。"
+    },
+    "synonyms": [
+      "本末倒置",
+      "舍本逐末",
+      "喧宾夺主"
+    ],
+    "antonyms": []
+  },
+  {
+    "id": "chi-you-gui-guo-ji",
+    "text": "豉油贵过鸡",
+    "pinyin": "chǐ yóu guì guò jī",
+    "kind": "suyu",
+    "frequency": 3,
+    "sentiment": "neutral",
+    "register": "casual",
+    "themes": [
+      "efficiency",
+      "rural-wisdom"
+    ],
+    "literal": "soy sauce · expensive · more than · chicken",
+    "natural": "the soy sauce costs more than the chicken",
+    "meaning": {
+      "en": "A Cantonese saying: the extras cost more than the thing itself; the side expense outweighs the main one.",
+      "zh": "粤语俗语，酱油比鸡还贵，比喻附带的花费比主要的东西还多，得不偿失。"
+    },
+    "equivalents": [
+      "the sauce costs more than the meat",
+      "the trimmings cost more than the thing itself"
+    ],
+    "examples": [
+      {
+        "zh": "这本书运费比书价还高，真是豉油贵过鸡。",
+        "en": "The postage costs more than the book: the sauce really does cost more than the chicken."
+      },
+      {
+        "zh": "为了修一部旧手机花了买新机的钱，豉油贵过鸡啊。",
+        "en": "Spending the price of a new phone to fix an old one: the soy sauce costs more than the chicken."
+      }
+    ],
+    "usage": {
+      "en": "Cantonese (Guangdong and Hong Kong); casual and humorous.",
+      "zh": "粤语俗语，口语，带诙谐意味。"
+    },
+    "synonyms": [
+      "得不偿失",
+      "本末倒置"
+    ],
+    "antonyms": []
+  },
+  {
+    "id": "wei-le-yi-die-cu-bao-le-yi-dun-jiao-zi",
+    "text": "为了一碟醋，包了一顿饺子",
+    "pinyin": "wèi le yì dié cù, bāo le yí dùn jiǎo zi",
+    "kind": "suyu",
+    "frequency": 3,
+    "sentiment": "negative",
+    "register": "casual",
+    "themes": [
+      "efficiency",
+      "rural-wisdom"
+    ],
+    "literal": "for · a dish · vinegar, wrap · a meal · dumplings",
+    "natural": "making a whole meal of dumplings just to use a dish of vinegar",
+    "meaning": {
+      "en": "To go to great lengths over a trivial matter; also, to use something small as a pretext for a much bigger undertaking.",
+      "zh": "为了用上一碟醋，专门包一顿饺子。比喻为了一件小事大费周折，也比喻借小事为由头做大事。"
+    },
+    "equivalents": [
+      "make a mountain out of a molehill",
+      "use a sledgehammer to crack a nut"
+    ],
+    "examples": [
+      {
+        "zh": "为了交一张表，他专门跑了一趟北京，真是为了一碟醋，包了一顿饺子。",
+        "en": "He made a special trip to Beijing just to hand in one form: a whole meal of dumplings for one dish of vinegar."
+      },
+      {
+        "zh": "别为了一碟醋，包了一顿饺子，这点小事发个消息就行。",
+        "en": "Don't go to all that trouble over something so small; just send a message."
+      }
+    ],
+    "usage": {
+      "en": "Colloquial saying; often used jokingly.",
+      "zh": "口语，常带调侃意味。"
+    },
+    "synonyms": [
+      "小题大做",
+      "兴师动众"
+    ],
+    "antonyms": []
   }
 ]
