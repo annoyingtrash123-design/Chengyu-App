@@ -190,7 +190,7 @@ impl App {
     /// Chengyu of the day: a stable pick from the common chengyu (never a saying or a famous line).
     pub fn daily(&self, today: i64) -> Option<&Entry> {
         let pool: Vec<&Entry> =
-            self.dict.entries().iter().filter(|e| e.kind == Kind::Chengyu && e.frequency <= 2).collect();
+            self.dict.entries().iter().filter(|e| e.kind == Kind::Chengyu && e.frequency <= 2 && e.length() == 4).collect();
         let pool = if pool.is_empty() { self.dict.entries().iter().collect() } else { pool };
         if pool.is_empty() {
             return None;
@@ -203,7 +203,7 @@ impl App {
     /// is reshuffled.
     pub fn daily_set(&self, today: i64, count: usize) -> Vec<&Entry> {
         let mut pool: Vec<&Entry> =
-            self.dict.entries().iter().filter(|e| e.kind == Kind::Chengyu && e.frequency <= 2).collect();
+            self.dict.entries().iter().filter(|e| e.kind == Kind::Chengyu && e.frequency <= 2 && e.length() == 4).collect();
         if pool.is_empty() {
             pool = self.dict.entries().iter().collect();
         }
@@ -631,7 +631,7 @@ mod tests {
     #[test]
     fn daily_set_does_not_repeat_within_a_cycle() {
         let app = App::new(None);
-        let n = app.dict.entries().iter().filter(|e| e.kind == Kind::Chengyu && e.frequency <= 2).count();
+        let n = app.dict.entries().iter().filter(|e| e.kind == Kind::Chengyu && e.frequency <= 2 && e.length() == 4).count();
         // Every day whose five picks fall inside the 5th cycle through the pool.
         let (lo, hi) = (4 * n as i64, 5 * n as i64);
         let mut seen = std::collections::HashSet::new();
